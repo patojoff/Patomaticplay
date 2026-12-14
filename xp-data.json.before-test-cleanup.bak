@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "users": {
+    "999999999999": {
+      "username": "TestIzleyici",
+      "xp": 125,
+      "lastChat": 1796160888381,
+      "lastDaily": 1796160888383,
+      "xWins": 1
+    }
+  },
+  "seen": [
+    "test-chat-1796160888377",
+    "test-daily-1796160888377",
+    "x:test-x-1796160888377",
+    "test-profile-1796160888377",
+    "test-top-1796160888377"
+  ]
+}

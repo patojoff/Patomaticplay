@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zeus !x Overlay - No Text Edition</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:Impact,'Arial Black',sans-serif}
+  :root{
+    --c:#35e0a1;
+    --c2:#6effff;
+    --shine:#ffffff;
+  }
+  #stage{position:fixed;inset:0;transform-origin:center center}
+  #stage.shake-soft{animation:shakeSoft .18s linear infinite}
+  #stage.shake-mid{animation:shakeMid .12s linear infinite}
+  #stage.shake-hard{animation:shakeHard .09s linear infinite}
+  @keyframes shakeSoft{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(0,0)}}
+  @keyframes shakeMid{0%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}100%{transform:translate(0,0)}}
+  @keyframes shakeHard{0%{transform:translate(0,0)}20%{transform:translate(-8px,4px) rotate(-.3deg)}40%{transform:translate(8px,-4px) rotate(.25deg)}60%{transform:translate(-6px,-3px) rotate(-.15deg)}80%{transform:translate(6px,4px) rotate(.15deg)}100%{transform:translate(0,0)}}
+
+  /* Transparan ama güçlü lokal ışık */
+  #flash{
+    position:fixed;inset:0;opacity:0;pointer-events:none;
+    background:
+      radial-gradient(circle 150px at var(--impact-x,50%) var(--impact-y,50%), rgba(255,255,255,.78) 0%, rgba(255,255,255,.12) 34%, transparent 72%),
+      radial-gradient(circle 270px at var(--impact-x,50%) var(--impact-y,50%), color-mix(in srgb,var(--c) 42%, white 18%) 0%, transparent 72%);
+    mix-blend-mode:screen;
+  }
+  #flash.go{animation:flash .45s ease-out both}
+  @keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+  #bolt{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 8px #8dcfff) drop-shadow(0 0 20px var(--c))}
+
+  /* Zeus */
+  #zeus{position:fixed;left:22px;bottom:-540px;width:315px;transform:translateY(14px) scale(.93);
+    transition:bottom .68s cubic-bezier(.18,1.15,.38,1),transform .68s cubic-bezier(.18,1.15,.38,1),filter .2s ease;
+    filter:drop-shadow(0 0 18px rgba(101,181,255,.5)) drop-shadow(0 0 34px rgba(48,102,238,.28))}
+  #zeus.show{bottom:8px;transform:translateY(0) scale(1)}
+  #zeus.raise{filter:drop-shadow(0 0 30px rgba(180,227,255,.9)) drop-shadow(0 0 64px rgba(66,151,255,.62))}
+  #zeus.throw{filter:drop-shadow(0 0 34px rgba(255,240,145,.9)) drop-shadow(0 0 70px rgba(95,193,255,.55))}
+  #zeus svg{width:100%;display:block;overflow:visible}
+  .float{animation:float 2.6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  #beard{transform-origin:150px 190px;animation:sway 3s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-1.5deg) scaleY(1)}50%{transform:rotate(1.5deg) scaleY(1.03)}}
+  .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  #arm{transform-origin:225px 245px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+  #zeus.raise #arm{transform:rotate(-38deg)}
+  #zeus.throw #arm{transform:rotate(45deg);transition-duration:.15s}
+  #zeus.throw #head{animation:nod .3s}
+  @keyframes nod{50%{transform:translateY(8px) rotate(3deg)}}
+  #mouthOpen{transform-origin:150px 188px;transition:transform .2s}
+  #zeus.raise #mouthOpen,#zeus.throw #mouthOpen{transform:scaleY(1.6)}
+  #zbolt{animation:glow .5s infinite alternate}
+  @keyframes glow{to{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #ffe44d)}}
+  #zeus.throw #zbolt{opacity:0}
+
+  /* Orb */
+  .orb{position:fixed;transform:translate(-50%,-50%) scale(0);display:flex;flex-direction:column;align-items:center;z-index:20;pointer-events:none}
+  .orb.pop{animation:pop .52s cubic-bezier(.2,1.7,.4,1) forwards}
+  .orb.out{animation:out .65s ease-in forwards}
+  @keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+  @keyframes out{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(-50%,-50%) scale(1.18);opacity:0}}
+
+  .orb-shell{position:relative;display:grid;place-items:center}
+  .orb-shell::before,.orb-shell::after{content:"";position:absolute;inset:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+  .orb-shell::before{width:calc(100% + 34px);height:calc(100% + 34px);background:radial-gradient(circle, color-mix(in srgb,var(--c) 45%, white 18%) 0%, transparent 66%);filter:blur(12px);opacity:.95;animation:auraPulse 1.1s ease-in-out infinite alternate}
+  .orb-shell::after{width:calc(100% + 66px);height:calc(100% + 66px);border:2px solid color-mix(in srgb,var(--c) 78%, white 16%);opacity:.55;box-shadow:0 0 18px var(--c), inset 0 0 18px var(--c);animation:haloSpin 6s linear infinite}
+  @keyframes auraPulse{to{transform:translate(-50%,-50%) scale(1.08);opacity:1}}
+  @keyframes haloSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+  .ball{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:900;letter-spacing:1px;
+    -webkit-text-stroke:3px rgba(0,0,0,.68);paint-order:stroke fill;
+    border:3px solid rgba(255,255,255,.54);
+    box-shadow:0 0 34px var(--c),0 0 95px var(--c), inset -16px -20px 35px rgba(9,8,36,.55), inset 12px 15px 25px rgba(255,255,255,.42);
+    background:
+      radial-gradient(circle at 30% 26%,rgba(255,255,255,.95) 0,rgba(255,255,255,.25) 18%,transparent 37%),
+      radial-gradient(circle at 42% 40%,var(--c) 0%, #1b1846 114%);
+    animation:ballPulse .72s ease-in-out infinite alternate;
+    overflow:hidden}
+  .ball::before{content:"";position:absolute;inset:-18%;background:conic-gradient(from 0deg, transparent 0 25%, rgba(255,255,255,.18) 32%, transparent 40% 100%);animation:shineSpin 2.4s linear infinite}
+  .ball::after{content:"";position:absolute;inset:12%;border-radius:50%;border:2px solid rgba(255,255,255,.22);box-shadow:0 0 22px rgba(255,255,255,.18) inset}
+  .ball span{position:relative;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.55))}
+  @keyframes shineSpin{to{transform:rotate(360deg)}}
+  @keyframes ballPulse{to{filter:brightness(1.22);scale:1.06}}
+
+  .ball.t100{background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.96) 0,rgba(255,250,211,.44) 18%,transparent 37%),radial-gradient(circle at 42% 40%,#ffd84c 0%,#8a5c00 112%)}
+  .ball.t250{background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.96) 0,rgba(255,219,189,.44) 18%,transparent 37%),radial-gradient(circle at 42% 40%,#ff9a22 0%,#702100 115%)}
+  .ball.t500{background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.96) 0,rgba(255,208,252,.46) 18%,transparent 37%),radial-gradient(circle at 42% 40%,#ff56e0 0%,#5a1053 116%)}
+  .ball.t1000{background:conic-gradient(from 0deg,#ff4040,#ffa000,#ffe348,#4dff97,#44d9ff,#5e74ff,#ff49ea,#ff4040);animation:ballPulse .4s ease-in-out infinite alternate, rainbowSpin 2s linear infinite}
+  .ball.t1000 span{animation:counterSpin 2s linear infinite}
+  .ball.t1500{background:conic-gradient(from 0deg,#bafff7,#6ff9ff,#88b4ff,#f0ff89,#89fff1,#bafff7);animation:ballPulse .34s ease-in-out infinite alternate, rainbowSpin 1.5s linear infinite}
+  .ball.t1500 span{animation:counterSpin 1.5s linear infinite}
+  .ball.t2500{background:conic-gradient(from 0deg,#fff3a2,#ffc442,#ffffff,#ffe487,#ffbf3a,#fff3a2);animation:ballPulse .28s ease-in-out infinite alternate, rainbowSpin 1.15s linear infinite}
+  .ball.t2500 span{animation:counterSpin 1.15s linear infinite}
+  @keyframes rainbowSpin{to{transform:rotate(360deg)}}
+  @keyframes counterSpin{to{transform:rotate(-360deg)}}
+
+  .name{margin-top:14px;padding:8px 18px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    border:1px solid rgba(255,255,255,.24);border-radius:40px;
+    background:linear-gradient(125deg,rgba(7,13,33,.84),rgba(26,37,69,.68));
+    box-shadow:0 8px 26px rgba(0,0,0,.42),0 0 18px var(--c);
+    font:700 28px 'Arial Black',Impact,sans-serif;color:#fff;
+    text-shadow:0 2px 5px #000,0 0 14px var(--c);letter-spacing:.6px}
+
+  .crown{position:absolute;top:-52px;left:50%;transform:translateX(-50%);width:120px;height:72px;filter:drop-shadow(0 0 16px rgba(255,214,95,.8));animation:crownBob 1s ease-in-out infinite alternate}
+  @keyframes crownBob{to{transform:translateX(-50%) translateY(-4px)}}
+
+  .impact-ring,.impact-burst,.impact-stars,.trail,.spark,.glyph,.dust{position:fixed;pointer-events:none}
+  .impact-ring{border-radius:50%;border:3px solid var(--c);width:58px;height:58px;opacity:1;box-shadow:0 0 16px var(--c), inset 0 0 15px var(--c);transform:translate(-50%,-50%) scale(.24);animation:ringExpand .82s cubic-bezier(.1,.68,.18,1) forwards}
+  .impact-ring.secondary{animation-delay:.1s;opacity:.7;border-width:2px}
+  .impact-ring.hard{border-width:4px;box-shadow:0 0 28px var(--c),0 0 80px var(--c), inset 0 0 25px var(--c)}
+  @keyframes ringExpand{to{transform:translate(-50%,-50%) scale(5.6);opacity:0}}
+
+  .impact-burst{transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.45),rgba(105,184,255,.18) 40%,transparent 68%);
+    animation:burst .7s ease-out forwards}
+  @keyframes burst{0%{opacity:0;scale:.35}22%{opacity:.9}100%{opacity:0;scale:2.45}}
+
+  .impact-stars{transform:translate(-50%,-50%);width:220px;height:220px;animation:starBurst .85s ease-out forwards}
+  .impact-stars i{position:absolute;left:50%;top:50%;width:4px;height:92px;background:linear-gradient(to bottom, rgba(255,255,255,.85), transparent 88%);transform-origin:center bottom;border-radius:10px;box-shadow:0 0 14px rgba(255,255,255,.6),0 0 22px var(--c)}
+  @keyframes starBurst{0%{opacity:0;scale:.42}20%{opacity:1}100%{opacity:0;scale:1.25}}
+
+  .trail{width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle, rgba(255,255,255,.96) 0%, var(--c) 44%, transparent 72%);box-shadow:0 0 18px var(--c),0 0 42px var(--c);animation:trailFade .7s ease-out forwards}
+  @keyframes trailFade{to{opacity:0;scale:.35}}
+
+  .spark{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c),0 0 24px var(--c);animation:spark 1s ease-out forwards}
+  @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+  .glyph{width:10px;height:10px;border:2px solid var(--c);opacity:.85;border-radius:2px;transform:translate(-50%,-50%) rotate(0deg);box-shadow:0 0 12px var(--c);animation:glyph 1.2s ease-out forwards}
+  @keyframes glyph{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.2);opacity:0}}
+
+  .dust{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.86);filter:blur(1px);box-shadow:0 0 10px rgba(255,255,255,.8),0 0 24px var(--c);animation:dust 1.2s ease-out forwards}
+  @keyframes dust{to{transform:translate(var(--dx),var(--dy)) scale(.18);opacity:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="flash"></div>
+  <svg id="bolt"></svg>
+  <div id="zeus">
+    <svg viewBox="0 0 300 420" id="zeusSvg">
+      <defs>
+        <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdff"/><stop offset="1" stop-color="#b9c8ff"/></linearGradient>
+        <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b3"/><stop offset="1" stop-color="#f0b080"/></linearGradient>
+        <linearGradient id="beardG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e2ff"/></linearGradient>
+        <linearGradient id="boltG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff9a8"/><stop offset="1" stop-color="#ffb300"/></linearGradient>
+      </defs>
+      <g class="float">
+        <g fill="#eaf2ff" stroke="#b8cdf5" stroke-width="3">
+          <ellipse cx="150" cy="395" rx="140" ry="28"/><ellipse cx="60" cy="385" rx="50" ry="30"/>
+          <ellipse cx="240" cy="385" rx="52" ry="30"/><ellipse cx="150" cy="372" rx="70" ry="30"/>
+        </g>
+        <path d="M62 235 Q150 200 238 235 L258 380 Q150 405 42 380Z" fill="url(#robe)" stroke="#9fb3e8" stroke-width="4"/>
+        <path d="M70 232 Q150 270 232 232" fill="none" stroke="#ffc933" stroke-width="12" stroke-linecap="round"/>
+        <path d="M55 340 Q150 365 245 340" fill="none" stroke="#ffc933" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+        <circle cx="150" cy="262" r="10" fill="#ffc933" stroke="#c48c00" stroke-width="3"/>
+        <path d="M78 245 Q50 290 62 330" fill="none" stroke="url(#skin)" stroke-width="28" stroke-linecap="round"/>
+        <circle cx="62" cy="336" r="17" fill="url(#skin)" stroke="#c98d5d" stroke-width="3"/>
+        <g id="arm">
+          <path d="M225 245 L272 170" fill="none" stroke="#c98d5d" stroke-width="32" stroke-linecap="round"/>
+          <path d="M225 245 L272 170" fill="none" stroke="url(#skin)" stroke-width="26" stroke-linecap="round"/>
+          <circle id="hand" cx="274" cy="162" r="18" fill="url(#skin)" stroke="#c98d5d" stroke-width="3"/>
+          <g id="zbolt"><polygon points="276,-30 252,60 274,60 258,150 306,38 282,38 300,-30" fill="url(#boltG)" stroke="#e08a00" stroke-width="4" stroke-linejoin="round"/></g>
+        </g>
+        <g id="head">
+          <ellipse cx="150" cy="120" rx="78" ry="70" fill="#fff" stroke="#cfd9f5" stroke-width="4"/>
+          <circle cx="82" cy="150" r="26" fill="#fff" stroke="#cfd9f5" stroke-width="4"/>
+          <circle cx="218" cy="150" r="26" fill="#fff" stroke="#cfd9f5" stroke-width="4"/>
+          <circle cx="100" cy="68" r="26" fill="#fff" stroke="#cfd9f5" stroke-width="4"/>
+          <circle cx="200" cy="68" r="26" fill="#fff" stroke="#cfd9f5" stroke-width="4"/>
+          <circle cx="150" cy="52" r="30" fill="#fff" stroke="#cfd9f5" stroke-width="4"/>
+          <path d="M100 70 L112 42 L130 64 L150 34 L170 64 L188 42 L200 70 Q150 82 100 70Z" fill="#ffc933" stroke="#c48c00" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="150" cy="44" r="5" fill="#ff4d4d"/>
+          <ellipse cx="150" cy="150" rx="55" ry="58" fill="url(#skin)" stroke="#c98d5d" stroke-width="3"/>
+          <ellipse cx="97" cy="158" rx="11" ry="15" fill="url(#skin)" stroke="#c98d5d" stroke-width="3"/>
+          <ellipse cx="203" cy="158" rx="11" ry="15" fill="url(#skin)" stroke="#c98d5d" stroke-width="3"/>
+          <ellipse cx="112" cy="168" rx="11" ry="7" fill="#ff8f8f" opacity=".5"/>
+          <ellipse cx="188" cy="168" rx="11" ry="7" fill="#ff8f8f" opacity=".5"/>
+          <path d="M104 126 Q122 108 142 124 Q124 118 104 126Z" fill="#fff" stroke="#9fb0d8" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M196 126 Q178 108 158 124 Q176 118 196 126Z" fill="#fff" stroke="#9fb0d8" stroke-width="4" stroke-linejoin="round"/>
+          <g class="eye"><ellipse cx="124" cy="143" rx="12" ry="14" fill="#fff" stroke="#556" stroke-width="2.5"/><circle cx="126" cy="145" r="7" fill="#1d3b7a"/><circle cx="129" cy="141" r="2.5" fill="#fff"/></g>
+          <g class="eye"><ellipse cx="176" cy="143" rx="12" ry="14" fill="#fff" stroke="#556" stroke-width="2.5"/><circle cx="174" cy="145" r="7" fill="#1d3b7a"/><circle cx="177" cy="141" r="2.5" fill="#fff"/></g>
+          <ellipse cx="150" cy="164" rx="14" ry="11" fill="#f0a578" stroke="#c98d5d" stroke-width="3"/>
+        </g>
+        <g id="beard">
+          <path d="M92 176 Q150 150 208 176 Q190 205 150 190 Q110 205 92 176Z" fill="url(#beardG)" stroke="#bccaf0" stroke-width="3"/>
+          <path d="M78 170 Q70 260 118 310 Q150 335 182 310 Q230 260 222 170 Q200 215 150 205 Q100 215 78 170Z" fill="url(#beardG)" stroke="#bccaf0" stroke-width="4"/>
+          <path d="M120 230 Q130 262 118 292 M150 225 Q158 270 150 312 M180 230 Q170 262 182 292" fill="none" stroke="#bccaf0" stroke-width="3" stroke-linecap="round"/>
+          <g id="mouthOpen"><path d="M132 190 Q150 218 168 190 Q150 198 132 190Z" fill="#8a1f2f" stroke="#5a0f1c" stroke-width="3"/></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+const CFG = {
+  showMs: 3800,
+  sounds: {}
+};
+
+const MULTS = [
+  [2, 32, '#35e0a1'],
+  [4, 24, '#3dc8ff'],
+  [6, 16, '#4d6dff'],
+  [10,11, '#b44dff'],
+  [12, 7, '#ff4dc8'],
+  [15, 5, '#ff9d00'],
+  [50, 3, '#ff3b3b'],
+  [100,1.5,'#ffd700'],
+  [250,.14,'#ff9826'],
+  [500,.07,'#fa62e5'],
+  [1000,.3,'#ffffff'],
+  [1500,.02,'#65ffec'],
+  [2500,.01,'#ffe278']
+];
+
+let ac;
+function noiseThunder(t, dur, vol, cutoff){
+  const len = ac.sampleRate * dur, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  const n=ac.createBufferSource(); n.buffer=buf;
+  const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cutoff;
+  const g=ac.createGain(); g.gain.value=vol;
+  n.connect(f).connect(g).connect(ac.destination); n.start(t);
+}
+function tone(t, freq, dur, vol, type='triangle'){
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+.05);
+}
+function sub(t, freq, dur, vol){
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(freq*2,t); o.frequency.exponentialRampToValueAtTime(freq,t+.4);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur);
+}
+const SND = {
+  2:{th:[.5,.5,900],notes:[784],type:'triangle',gap:.1,sub:0},
+  4:{th:[.6,.6,1000],notes:[659,880],type:'triangle',gap:.1,sub:0},
+  6:{th:[.8,.8,1100],notes:[523,659,784],type:'triangle',gap:.1,sub:0},
+  10:{th:[1,.9,1300],notes:[523,659,784,1047],type:'square',gap:.09,sub:.3},
+  12:{th:[1,1,1500],notes:[523,659,784,1047,1319],type:'square',gap:.08,sub:.4},
+  15:{th:[1.2,1.1,1800],notes:[523,659,784,1047,1319,1568],type:'sawtooth',gap:.07,sub:.5},
+  50:{th:[1.5,1.5,2200],notes:[392,523,659,784,1047,1319,1568],type:'sawtooth',gap:.07,sub:.7,chord:[523,659,784]},
+  100:{th:[1.9,1.9,2800],notes:[392,523,659,784,1047,1319,1568,2093],type:'sawtooth',gap:.06,sub:.9,chord:[523,659,784,1047],double:true},
+  250:{th:[2.1,2.1,3100],notes:[440,554,740,988,1319,1760],type:'sawtooth',gap:.055,sub:1,chord:[554,740,988],double:true},
+  500:{th:[2.3,2.3,3300],notes:[392,523,659,784,1047,1397,1865],type:'sawtooth',gap:.05,sub:1.05,chord:[523,784,1047],double:true},
+  1000:{th:[2.4,2.7,3500],notes:[262,392,523,659,784,1047,1319,1568,2093,2637],type:'sawtooth',gap:.07,sub:1.1,chord:[262,523,659,784,1047],double:true,triple:true},
+  1500:{th:[2.7,2.9,3800],notes:[294,440,587,880,1175,1760,2349],type:'sawtooth',gap:.05,sub:1.18,chord:[440,587,880,1175],double:true,triple:true},
+  2500:{th:[3,3.2,4200],notes:[330,494,659,988,1319,1976,2637],type:'sawtooth',gap:.045,sub:1.25,chord:[494,659,988,1319],double:true,triple:true,quad:true}
+};
+function synth(m){
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state === 'suspended') ac.resume();
+  const c = SND[m] || SND[m >= 1000 ? 1000 : 100], t = ac.currentTime + .02;
+  noiseThunder(t, c.th[0]*1.35, c.th[1], c.th[2]);
+  if(c.double) noiseThunder(t+.3, c.th[0]*1.2, c.th[1]*.82, c.th[2]*.78);
+  if(c.triple) noiseThunder(t+.72, c.th[0]*1.1, c.th[1]*.72, c.th[2]*.62);
+  if(c.quad) noiseThunder(t+1.0, c.th[0], c.th[1]*.62, c.th[2]*.5);
+  if(c.sub) sub(t, 45, 1.7, c.sub);
+  c.notes.forEach((f,i)=>tone(t+.25+i*c.gap,f,.7,.22,c.type));
+  if(c.chord){ const end=t+.25+c.notes.length*c.gap; c.chord.forEach(f=>tone(end,f,1.5,.19,'triangle')); }
+}
+function playSound(m){
+  if(CFG.sounds[m]){ const a=new Audio(CFG.sounds[m]); a.play().catch(()=>synth(m)); }
+  else synth(m);
+}
+
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+const $ = id => document.getElementById(id);
+const zeus = $('zeus'), flash = $('flash'), boltSvg = $('bolt'), stage = $('stage');
+
+function getTier(m){
+  if(m >= 2500) return '2500';
+  if(m >= 1500) return '1500';
+  if(m >= 1000) return '1000';
+  if(m >= 500) return '500';
+  if(m >= 250) return '250';
+  if(m >= 100) return '100';
+  if(m >= 50) return '50';
+  return 'base';
+}
+function getShakeClass(m){
+  if(m >= 1000) return 'shake-hard';
+  if(m >= 100) return 'shake-mid';
+  if(m >= 10) return 'shake-soft';
+  return '';
+}
+function getBallClass(m){
+  if(m >= 2500) return 't2500';
+  if(m >= 1500) return 't1500';
+  if(m >= 1000) return 't1000';
+  if(m >= 500) return 't500';
+  if(m >= 250) return 't250';
+  if(m >= 100) return 't100';
+  return '';
+}
+function getOrbSize(m){
+  if(m >= 2500) return 290;
+  if(m >= 1500) return 272;
+  if(m >= 1000) return 258;
+  if(m >= 500) return 236;
+  if(m >= 250) return 228;
+  if(m >= 100) return 220;
+  if(m >= 50) return 198;
+  return 170;
+}
+function getDisplayMs(m){
+  if(m >= 2500) return CFG.showMs + 2600;
+  if(m >= 1500) return CFG.showMs + 2100;
+  if(m >= 1000) return CFG.showMs + 1600;
+  if(m >= 500) return CFG.showMs + 900;
+  if(m >= 250) return CFG.showMs + 550;
+  if(m >= 100) return CFG.showMs + 300;
+  return CFG.showMs;
+}
+function drawBolt(x1,y1,x2,y2,color,thick,repeats=1){
+  const lines=[];
+  for(let n=0;n<repeats;n++){
+    const pts=[[x1,y1]], seg=10 + n;
+    for(let i=1;i<seg;i++){
+      const t=i/seg;
+      pts.push([x1+(x2-x1)*t+(Math.random()-.5)*(70+15*n), y1+(y2-y1)*t+(Math.random()-.5)*(70+15*n)]);
+    }
+    pts.push([x2,y2]);
+    const p=pts.map(p=>p.join(',')).join(' ');
+    lines.push(`<polyline points="${p}" fill="none" stroke="${color}" stroke-width="${thick*2.7}" opacity="${.32 - n*.06}" stroke-linejoin="round" stroke-linecap="round"/>`);
+    lines.push(`<polyline points="${p}" fill="none" stroke="#fff" stroke-width="${Math.max(2,thick - n*.7)}" opacity="${.95 - n*.12}" stroke-linejoin="round" stroke-linecap="round"/>`);
+  }
+  boltSvg.innerHTML = lines.join('');
+  setTimeout(()=>boltSvg.innerHTML='',330);
+}
+function makeParticle(cls,x,y,color,vars={},remove=1200){
+  const el=document.createElement('div');
+  el.className=cls; el.style.left=x+'px'; el.style.top=y+'px'; el.style.setProperty('--c',color);
+  for(const [k,v] of Object.entries(vars)) el.style.setProperty(k,v);
+  document.body.appendChild(el); setTimeout(()=>el.remove(),remove);
+  return el;
+}
+function sparks(x,y,color,n,spread=180){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, r=40+Math.random()*spread;
+    makeParticle('spark',x,y,color,{ '--dx': Math.cos(a)*r+'px', '--dy': Math.sin(a)*r+'px' },1000);
+  }
+}
+function glyphs(x,y,color,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, r=70+Math.random()*180;
+    makeParticle('glyph',x,y,color,{ '--dx': Math.cos(a)*r+'px', '--dy': Math.sin(a)*r+'px', '--rot': ((Math.random()*260)-130)+'deg' },1300);
+  }
+}
+function dust(x,y,color,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, r=30+Math.random()*120;
+    makeParticle('dust',x,y,color,{ '--dx': Math.cos(a)*r+'px', '--dy': Math.sin(a)*r+'px' },1200);
+  }
+}
+function impactBurst(x,y,color,tier){
+  makeParticle('impact-ring' + (tier >= 1000 ? ' hard' : ''),x,y,color,{},1000);
+  makeParticle('impact-ring secondary' + (tier >= 1000 ? ' hard' : ''),x,y,color,{},1100);
+  makeParticle('impact-burst',x,y,color,{},900);
+
+  if(tier >= 100){
+    const star = makeParticle('impact-stars',x,y,color,{},900);
+    for(let i=0;i<8;i++){
+      const bar=document.createElement('i');
+      bar.style.transform=`translate(-50%,-100%) rotate(${i*45}deg)`;
+      star.appendChild(bar);
+    }
+  }
+}
+function trailBetween(x1,y1,x2,y2,color,count){
+  for(let i=0;i<count;i++){
+    const t=i/(count-1 || 1);
+    const x=x1+(x2-x1)*t+(Math.random()-.5)*8;
+    const y=y1+(y2-y1)*t+(Math.random()-.5)*8;
+    setTimeout(()=>makeParticle('trail',x,y,color,{},700), i*16);
+  }
+}
+function crownMarkup(){
+  return `<svg class="crown" viewBox="0 0 160 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5a8"/><stop offset="1" stop-color="#ffbf26"/></linearGradient>
+    </defs>
+    <path d="M18 76 L28 28 L56 54 L80 14 L104 54 L132 28 L142 76 Z" fill="url(#cg)" stroke="#9a5d00" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M22 74 Q80 88 138 74" fill="none" stroke="#fff7c7" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+    <circle cx="28" cy="27" r="6" fill="#74eaff"/><circle cx="80" cy="14" r="7" fill="#ff69da"/><circle cx="132" cy="27" r="6" fill="#82ff98"/>
+  </svg>`;
+}
+
+async function run(user, multiplier){
+  const entry = MULTS.find(item => item[0] === multiplier) || MULTS[0];
+  const [m,,color] = entry;
+  const tier = Number(getTier(m)) || (m>=100?100:0);
+  const size = getOrbSize(m);
+  const W = innerWidth, H = innerHeight;
+  const x = 400 + Math.random()*Math.max(100, (W - 440 - size));
+  const y = size/2 + 36 + Math.random()*Math.max(100, (H - size - 150));
+
+  zeus.classList.add('show'); await sleep(720);
+  zeus.classList.add('raise'); await sleep(430);
+  zeus.classList.remove('raise'); zeus.classList.add('throw');
+
+  playSound(m);
+  flash.style.setProperty('--impact-x', x + 'px');
+  flash.style.setProperty('--impact-y', y + 'px');
+  flash.style.setProperty('--c', color);
+  flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+
+  const h = $('hand').getBoundingClientRect();
+  const handX = h.left + h.width/2;
+  const handY = h.top + h.height/2;
+  trailBetween(handX, handY, x, y, color, m>=1000?18:m>=100?12:8);
+  drawBolt(handX, handY, x, y, color, m>=1500?11:m>=1000?10:m>=250?8:m>=100?7:5, m>=1000?3:m>=250?2:1);
+
+  const shake = getShakeClass(m);
+  if(shake) stage.classList.add(shake);
+
+  const orb = document.createElement('div');
+  orb.className = 'orb';
+  orb.style.left = x + 'px';
+  orb.style.top = y + 'px';
+  orb.style.setProperty('--c', color);
+  const fs = size * (String(m).length >= 4 ? .34 : String(m).length === 3 ? .42 : .5);
+  const ballClass = getBallClass(m);
+  orb.innerHTML = `
+    <div class="orb-shell" style="width:${size}px;height:${size}px">
+      ${m>=100 ? crownMarkup() : ''}
+      <div class="ball ${ballClass}" style="width:${size}px;height:${size}px;font-size:${fs}px"><span>x${m}</span></div>
+    </div>
+    <div class="name"></div>`;
+  orb.querySelector('.name').textContent = user;
+  document.body.appendChild(orb);
+  requestAnimationFrame(()=>orb.classList.add('pop'));
+
+  impactBurst(x,y,color,tier);
+  sparks(x,y,color, m>=2500?90:m>=1500?72:m>=1000?60:m>=500?48:m>=250?42:m>=100?36:m>=10?20:10, m>=1000?260:180);
+  if(m>=250) glyphs(x,y,color, m>=1000?16:10);
+  if(m>=1000) dust(x,y,color, m>=2500?26:18);
+
+  const shakeHold = m>=2500?1350:m>=1500?1150:m>=1000?980:m>=100?650:280;
+  if(shake) setTimeout(()=>stage.classList.remove(shake), shakeHold);
+  await sleep(getDisplayMs(m));
+  orb.classList.replace('pop','out');
+  await sleep(650);
+  orb.remove();
+  zeus.classList.remove('throw');
+}
+
+const queue = [];
+let busy = false;
+let lastSequence = null;
+let checkingEvents = false;
+const overlayKey = new URLSearchParams(location.search).get('key');
+
+async function pump(){
+  if(busy) return;
+  busy = true;
+  while(queue.length){
+    const next = queue.shift();
+    await run(next.username, next.multiplier);
+  }
+  zeus.classList.remove('show');
+  busy = false;
+}
+
+async function checkEvent(){
+  if(checkingEvents) return;
+  checkingEvents = true;
+  try{
+    const url = '/overlay/event?key=' + encodeURIComponent(overlayKey || '') + (lastSequence === null ? '' : '&after=' + lastSequence);
+    const response = await fetch(url, { cache:'no-store' });
+    if(!response.ok) throw Error('HTTP ' + response.status);
+    const data = await response.json();
+    if(!data || !Array.isArray(data.events) || !Number.isSafeInteger(data.latest)) return;
+    if(lastSequence !== null && data.latest < lastSequence){
+      console.info('[Zeus overlay] Bot sayaci sifirlandi:', lastSequence, '->', data.latest);
+      lastSequence = data.latest;
+      return;
+    }
+    if(lastSequence === null){
+      lastSequence = data.latest;
+      return;
+    }
+    for(const event of data.events){
+      if(event.seq <= lastSequence) continue;
+      lastSequence = event.seq;
+      queue.push({ username:event.username, multiplier:event.multiplier });
+    }
+    if(queue.length) void pump();
+  }catch(error){
+    console.warn('[Zeus overlay] Baglanti:', error.message);
+  }finally{
+    checkingEvents = false;
+  }
+}
+
+void checkEvent();
+setInterval(checkEvent, 700);
+</script>
+</body>
+</html>

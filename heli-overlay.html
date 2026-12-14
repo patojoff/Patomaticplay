@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatoMaticPlay — HeliDrop</title>
+<style>
+:root{--gold:#ffcc65;--ice:#9ce6ff;--hot:#ff6378}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent!important;color:#fff;font-family:Impact,'Arial Black',system-ui,sans-serif}
+#world{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:transparent}
+#world:not(.active) {visibility:hidden}
+#head{position:absolute;top:6%;left:50%;transform:translate(-50%,-30px);text-align:center;opacity:0;transition:.65s;filter:drop-shadow(0 5px 10px #001)}
+.active #head{opacity:1;transform:translate(-50%,0)}
+#name{display:block;font:900 clamp(20px,2vw,38px) system-ui,sans-serif;letter-spacing:.4px;text-shadow:0 4px 10px #000,0 0 12px #285d8a}
+#sub{display:inline-block;margin-top:6px;padding:6px 26px;border-radius:90px;background:linear-gradient(90deg,#06121de0,#264c64cd,#06121de0);border:1px solid #8bd8ff80;font-size:18px;letter-spacing:3px;color:#b4e9ff}
+#helicopter{position:absolute;width:min(34vw,530px);min-width:320px;left:-48%;top:7%;transform:translateX(0) rotate(-2deg);filter:drop-shadow(0 15px 16px #0008);will-change:left,transform}
+.active #helicopter{animation:flyIn 2.5s cubic-bezier(.25,.72,.2,1) forwards}
+#helicopter.depart{animation:flyOut 2.4s ease-in forwards}
+@keyframes flyIn{0%{left:-48%;transform:translateY(-15px) rotate(-5deg)}70%{left:35%;transform:translateY(5px) rotate(1deg)}100%{left:32%;transform:translateY(-4px) rotate(0)}}
+@keyframes flyOut{from{left:32%;transform:translateY(0)}to{left:110%;transform:translateY(-140px) rotate(-7deg)}}
+#heli-svg{display:block;width:100%;height:auto;overflow:visible}
+#rotor{transform-origin:234px 69px;animation:rotor .11s linear infinite alternate}@keyframes rotor{to{transform:scaleY(.32);opacity:.75}}
+#rope{position:absolute;top:70%;left:51%;width:2px;height:110px;background:linear-gradient(#d9edff,#668399);transform-origin:top;animation:swing 1.2s ease-in-out infinite alternate}
+#rope:after{content:'🎁';position:absolute;left:-22px;bottom:-31px;font-size:43px;filter:drop-shadow(0 7px 5px #0007)}
+@keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+#rope.drop{animation:ropeAway .2s forwards}@keyframes ropeAway{to{opacity:0}}
+#beam{position:absolute;top:64%;left:52%;width:310px;height:380px;transform:translateX(-50%);clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);background:linear-gradient(180deg,#9deeff27,#6bcfff08);opacity:0;transition:opacity .6s}
+.active #beam{opacity:1}
+#gift{position:absolute;left:49%;top:23%;font-size:63px;opacity:0;filter:drop-shadow(0 0 24px #8cfaff8c);transform:translate(-50%,-50%) rotate(-12deg)}
+#gift.fall{animation:giftFall 1.15s cubic-bezier(.18,.78,.34,1) forwards}
+@keyframes giftFall{0%{opacity:1;top:23%;transform:translate(-50%,-50%) rotate(-15deg) scale(.55)}75%{opacity:1;top:73%;transform:translate(-50%,-50%) rotate(16deg) scale(1.16)}100%{opacity:0;top:77%;transform:translate(-50%,-50%) rotate(0) scale(.8)}}
+#crates{position:absolute;left:50%;bottom:3%;transform:translateX(-50%) translateY(220px);display:flex;gap:clamp(10px,2.8vw,55px);align-items:flex-end;transition:transform .7s cubic-bezier(.2,1.2,.25,1);filter:drop-shadow(0 8px 7px #0007)}
+.active #crates{transform:translateX(-50%) translateY(0)}
+.crate{position:relative;width:clamp(90px,10vw,148px);height:clamp(85px,9vw,137px);background:linear-gradient(95deg,#82192d,#de3653 33%,#a61936 75%,#690d21);border:4px solid #f9bfd1;border-radius:10px 10px 20px 20px;box-shadow:inset 9px 0 #f9748730,inset -9px 0 #22000e45,0 12px #490c22;font:900 clamp(19px,2.2vw,34px) Impact,system-ui,sans-serif;text-align:center;display:grid;place-items:center;text-shadow:2px 3px 1px #4f1a27}
+.crate:before{content:'';position:absolute;top:-20px;left:-8px;right:-8px;height:30px;border:6px solid #dbf6ff;border-radius:18px;background:linear-gradient(#f6ffff,#a4dcec);box-shadow:0 6px #0b578e5e}
+.crate:after{content:'❄';position:absolute;top:-31px;left:8px;font-size:25px;color:#d4fbff;text-shadow:none}
+.crate.open{animation:crateGlow .7s ease-in-out 2}@keyframes crateGlow{50%{box-shadow:0 0 45px #fff,0 0 100px var(--gold);transform:translateY(-16px)}}
+#mascot{position:absolute;right:4%;bottom:11%;width:clamp(120px,13vw,205px);filter:drop-shadow(0 12px 12px #0009);opacity:0;transform:translateY(120px);transition:transform .7s,opacity .7s}
+.active #mascot{opacity:1;transform:translateY(0)}
+#mascot svg{width:100%;display:block}
+#result{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.4);text-align:center;opacity:0;z-index:8;white-space:nowrap;filter:drop-shadow(0 10px 24px #000d)}
+#result.show{animation:resultEnter .65s cubic-bezier(.12,1.7,.31,1) forwards}
+@keyframes resultEnter{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#reward{font:900 clamp(52px,9vw,150px) Impact,'Arial Black',sans-serif;letter-spacing:2px;-webkit-text-stroke:2px #192130;text-shadow:0 0 30px var(--gold),0 0 75px #fb8f3caa}
+#result.knife #reward{font-size:clamp(35px,6vw,100px);color:#ffdf79}
+#result .resultSub{display:inline-block;margin-top:8px;padding:8px 26px;border-radius:60px;background:#0c2037d9;border:1px solid #f5d68287;color:#fff7df;font:900 clamp(14px,1.8vw,24px) system-ui,sans-serif;letter-spacing:1px}
+#burst{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.particle{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);animation:scatter 1.45s ease-out forwards}
+@keyframes scatter{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.12)}}
+#ring{position:absolute;left:50%;top:54%;width:60px;height:60px;border:5px solid #ffdea6;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 25px #ffda81;pointer-events:none}
+#ring.go{animation:ring 1s ease-out forwards}@keyframes ring{0%{opacity:.95;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(14)}}
+#test{display:none;position:absolute;z-index:999;top:10px;right:10px;padding:12px 18px;border:1px solid #a3e8ff9c;border-radius:9px;background:#172e46;color:white;font:bold 15px system-ui;cursor:pointer;pointer-events:auto}
+.demo #world:not(.active){visibility:visible}
+.demo #test{display:block}
+@media(max-width:900px){#mascot{right:1%;bottom:20%}#helicopter{min-width:290px}#head{top:2%}}
+</style></head><body><div id="world">
+<div id="head"><span id="name"></span><span id="sub">🚁 HELIDROP GELİYOR</span></div>
+<div id="beam"></div>
+<div id="helicopter">
+<svg id="heli-svg" viewBox="0 0 520 245" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="steel" x2="0.3" y2="1"><stop stop-color="#628ca0"/><stop offset=".5" stop-color="#243e52"/><stop offset="1" stop-color="#122534"/></linearGradient><linearGradient id="glass" x2=".6" y2="1"><stop stop-color="#acffff"/><stop offset="1" stop-color="#277b9b"/></linearGradient></defs>
+<path d="M136 109L29 75 8 44 36 42 82 72 165 72Z" fill="#264456" stroke="#142b3a" stroke-width="7"/><path d="M21 48L13 11 35 17 46 49Z" fill="#567e8b"/><path d="M21 60L5 86 48 84 44 66" fill="#294e60"/>
+<path d="M145 73 Q218 38 322 64L402 81Q457 102 470 147Q465 194 408 199L189 198Q133 195 118 155Q106 112 145 73Z" fill="url(#steel)" stroke="#0b202c" stroke-width="8"/>
+<path d="M333 81L390 89Q439 104 455 143L349 144Z" fill="url(#glass)" stroke="#0e2637" stroke-width="8"/>
+<path d="M353 90L374 91 396 133 373 133Z" fill="#d2ffff" opacity=".7"/><path d="M406 102L434 117 445 135 408 133Z" fill="#63d8fb" opacity=".6"/>
+<path d="M189 181L170 225 396 225 416 183" fill="none" stroke="#b9d6e2" stroke-width="9" stroke-linejoin="round"/><path d="M171 225L396 225" stroke="#254b5e" stroke-width="11" stroke-linecap="round"/>
+<path d="M225 83h83v88h-83z" fill="#1d3545" stroke="#5d8193" stroke-width="3" rx="8"/><text x="235" y="140" font-size="28" font-family="Impact,Arial" fill="#9ceaff" transform="skewX(-6)">PATO</text>
+<path d="M246 64V37" stroke="#cbdbe2" stroke-width="9"/><g id="rotor"><rect x="5" y="26" width="482" height="13" rx="7" fill="#829aa5"/><path d="M230 30L55 9H440L246 30" fill="#abc7d5" opacity=".8"/></g>
+<ellipse cx="459" cy="153" rx="9" ry="12" fill="#fff6c5"/><path d="M474 147L495 132L497 146L480 156" fill="#f5e3b7"/>
+</svg><div id="rope"></div></div>
+<div id="gift">🎁</div>
+<div id="crates"><div class="crate">1.5×</div><div class="crate">2×</div><div class="crate">10×</div><div class="crate">100×</div></div>
+<div id="mascot"><svg viewBox="0 0 230 300" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="coat" x2="1" y2="1"><stop stop-color="#ff5960"/><stop offset=".5" stop-color="#b41c32"/><stop offset="1" stop-color="#6c1327"/></linearGradient></defs>
+<ellipse cx="113" cy="274" rx="83" ry="13" fill="#000" opacity=".3"/><path d="M59 155Q28 157 19 197L9 270Q110 293 221 270L208 194Q194 157 170 150Z" fill="url(#coat)" stroke="#71202f" stroke-width="7"/>
+<path d="M72 157L113 225 152 156" fill="none" stroke="#f6c45a" stroke-width="11"/><path d="M109 174V276" stroke="#eee5e2" stroke-width="19"/><rect x="38" y="253" width="148" height="22" rx="9" fill="#282736"/><rect x="98" y="251" width="32" height="26" rx="4" fill="#f6c05b"/>
+<ellipse cx="114" cy="121" rx="61" ry="65" fill="#f5d5b4"/><path d="M50 130Q71 212 116 219Q169 207 178 125Q146 153 114 143Q75 154 50 130Z" fill="#f8fafc" stroke="#a3c4d7" stroke-width="5"/><ellipse cx="91" cy="121" rx="21" ry="12" fill="#fffbdf"/><ellipse cx="139" cy="121" rx="21" ry="12" fill="#fffbdf"/><path d="M72 120H158" stroke="#ffae2c" stroke-width="9"/><circle cx="90" cy="121" r="7" fill="#263c4b"/><circle cx="138" cy="121" r="7" fill="#263c4b"/><path d="M91 153Q115 165 139 153" fill="none" stroke="#bd5553" stroke-width="6"/>
+<path d="M45 95Q63 12 135 30Q184 43 177 110Z" fill="#d92b43"/><path d="M43 93Q110 70 183 100" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><circle cx="178" cy="110" r="23" fill="#fff"/><path d="M16 236L64 214M207 233L164 214" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
+</svg></div>
+<div id="ring"></div><div id="burst"></div><div id="result"><div id="reward"></div><span class="resultSub">HELIDROP ÖDÜLÜ</span></div>
+<button id="test">🎬 Demo oynat</button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const world=$('world'), helicopter=$('helicopter'), gift=$('gift'), ring=$('ring'), result=$('result');
+const key=new URLSearchParams(location.search).get('key')||'';
+const demo=new URLSearchParams(location.search).get('demo')==='1';
+const queue=[];let playing=false,lastSeq=null,session=null,polling=false;
+const safeName=name=>String(name||'İzleyici').slice(0,36);
+function sparkle(){const b=$('burst');for(let i=0;i<54;i++){const p=document.createElement('i');p.className='particle';p.style.setProperty('--x','50%');p.style.setProperty('--y','53%');p.style.setProperty('--s',(4+Math.random()*11)+'px');p.style.setProperty('--c',i%2?'#ffe6a0':'#91eaff');p.style.setProperty('--dx',((Math.random()-.5)*780)+'px');p.style.setProperty('--dy',((Math.random()-.5)*530)+'px');b.appendChild(p);setTimeout(()=>p.remove(),1600)}}
+function chirp(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=new A(),o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(180,a.currentTime);o.frequency.exponentialRampToValueAtTime(580,a.currentTime+.4);g.gain.setValueAtTime(.045,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.58);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.6);setTimeout(()=>a.close(),900)}catch{}}
+async function play(evt){
+  world.classList.remove('active');helicopter.classList.remove('depart');$('rope').classList.remove('drop');gift.classList.remove('fall');ring.classList.remove('go');result.className='';$('burst').innerHTML='';
+  for(const c of document.querySelectorAll('.crate'))c.classList.remove('open');
+  void world.offsetWidth;world.classList.add('active');
+  $('name').textContent='@'+safeName(evt.username);
+  $('sub').textContent='🚁 HELIDROP GELİYOR';
+  await sleep(2600);
+  $('rope').classList.add('drop');gift.classList.add('fall');$('sub').textContent='🎁 KUTU AÇILIYOR';
+  await sleep(1200);chirp();
+  const reward=evt.reward||{label:'x1.5',tier:'common'};
+  const c=document.querySelectorAll('.crate')[Math.floor(Math.random()*4)];c.classList.add('open');
+  ring.classList.add('go');sparkle();
+  $('reward').textContent=reward.tier==='knife'?'🔪 EFSANEVİ BIÇAK':reward.label;
+  result.className=reward.tier==='knife'?'knife show':'show';
+  $('sub').textContent=reward.tier==='knife'?'⚡ TANRISAL DROP':'✨ DROP TAMAMLANDI';
+  await sleep(reward.tier==='knife'?4800:3000);
+  helicopter.classList.add('depart');result.classList.remove('show');
+  await sleep(2000);world.classList.remove('active');
+}
+async function pump(){if(playing)return;playing=true;try{while(queue.length)await play(queue.shift())}finally{playing=false}}
+async function check(){if(polling)return;polling=true;try{
+  const url='/heli/event?key='+encodeURIComponent(key)+(lastSeq===null?'':'&after='+lastSeq);
+  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();if(!Array.isArray(data.events))throw Error('Invalid events');
+  if(session!==null && data.session!==session){lastSeq=null;queue.length=0;}
+  session=data.session;
+  if(lastSeq===null){lastSeq=data.latest;return;}
+  if(Number.isInteger(data.latest)&&data.latest<lastSeq){lastSeq=data.latest;return;}
+  for(const event of data.events){if(event.seq>lastSeq){lastSeq=event.seq;queue.push(event)}}
+  if(queue.length)void pump();
+}catch(err){console.warn('[HELI]',err.message)}finally{polling=false}}
+if(demo){document.body.classList.add('demo');$('test').onclick=()=>{queue.push({username:'2xPaTo',reward:{label:'x100',tier:'legendary'}});void pump()};}
+if(key){void check();setInterval(check,850)}
+</script></body></html>

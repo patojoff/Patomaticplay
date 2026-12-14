@@ -1,0 +1,16 @@
+PATOMATICPLAY !X + XP GUNCELLEME
+
+1. ZIP icerigindeki uc dosyayi C:\PatoMaticPlay klasorune cikarin.
+2. Mevcut botu Ctrl+C ile durdurun.
+3. Mevcut webhook.js, xp-system.js ve overlay.html dosyalarinizi AYRI YEDEKLEYIN.
+4. ZIP icerigindeki webhook.js, xp-system.js ve overlay.html dosyalarini eskilerinin yerine kopyalayin.
+5. node --check webhook.js && node --check xp-system.js
+6. node webhook.js
+7. OBS Zeus kaynagini Yenile. Caddy yeniden baslatilmaz.
+
+UYARI: Bu dosyalar daha once paylasilan HeliDrop+XP+Zeus kodunu temel alir.
+Sunucunuzdaki kodda sonradan eklediginiz farkli ozellikler varsa eski dosyalari
+karsilastirmadan uzerine yazmayin.
+
+XP: x250 => 20+250=270 XP; x2500 => 20+2500=2520 XP.
+401 sorunu bu degisiklikten bagimsizdir; refresh-bot.js ile token yenilenir.
